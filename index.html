@@ -101,6 +101,13 @@ textarea{min-height:76px;resize:vertical}
 .send{width:100%;font-size:22px;padding:14px}
 #msg{margin:12px 0 0;text-align:center;font-weight:700;color:var(--red);min-height:26px}
 .note{font-size:14px;color:#7a5b57;text-align:center;margin-top:6px}
+.draw{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(#fff8e0,#fff0bf);border:2px dashed var(--org);border-radius:16px;padding:12px 14px;margin:0 0 18px;cursor:pointer;font-weight:700}
+.draw input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--grn);flex:none}
+.draw small{display:block;font-weight:500;color:#7a5b57;font-size:14px;margin-top:2px}
+.faq{max-width:720px;margin:26px auto 0}
+.faq details{background:var(--card);border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:0 4px 0 #d8c3a3}
+.faq summary{font:400 20px Lalezar,Cairo,sans-serif;color:var(--red);cursor:pointer}
+.faq p{margin:8px 0 0;font-weight:600;line-height:1.7}
 footer{text-align:center;padding:0 16px 48px;font-size:15px;color:#cfe6da}
 
 /* ===== الثلج ===== */
@@ -244,15 +251,24 @@ footer::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;bac
     <legend>بياناتك</legend>
     <label class="field">الاسم<input type="text" id="name" autocomplete="name"></label>
     <label class="field">رقم الموبايل<input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+    <label class="field">رقم موبايل تاني (اختياري)<input type="tel" id="phone2" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
     <label class="field">المحافظة والعنوان<textarea id="addr" autocomplete="street-address"></textarea></label>
     <label class="field">ملاحظات (اختياري)<textarea id="notes"></textarea></label>
   </fieldset>
+
+  <label class="draw"><input type="checkbox" id="draw" checked><span>ادخل السحب العشوائي على صندوق بابا نويل 🎅🎁<small>بعد ما تطلب، اسمك بيدخل السحب على صندوق هدية مجاني من بابا نويل.</small></span></label>
 
   <div class="sum"><div><small>الإجمالي (غير شامل الشحن)</small><span id="sumTxt">١ صندوق × ٥٠٠ جنيه</span></div><strong id="total">٥٠٠ ج</strong></div>
   <button type="submit" class="cta send">ابعت الطلب على واتساب</button>
   <p id="msg" role="alert"></p>
   <p class="note">هتتفتح معاك رسالة واتساب جاهزة بالطلب، دوس إرسال وهنكمل معاك الدفع والشحن.</p>
 </form>
+<section class="faq" aria-label="أسئلة شائعة">
+  <details><summary>إيه اللي جوه الصندوق؟</summary><p>مفاجأة. بنختار الحاجات حسب السن والهوايات والميزانية اللي اخترتها، ومش بنكشفها قبل ما يفتحه.</p></details>
+  <details><summary>أقل ميزانية كام؟</summary><p>٥٠٠ ج. وتقدر تزودها كل ٥٠٠ ج لحد المبلغ اللي يناسبك.</p></details>
+  <details><summary>الدفع والتوصيل بيتم إزاي؟</summary><p>بعد ما تبعت اختياراتك على واتساب، فريقنا بيرد عليك ونتفق على الدفع والتوصيل.</p></details>
+  <details><summary>ينفع أغيّر اختياراتي؟</summary><p>ينفع بس قبل تأكيد الأوردر ودفع الفلوس، كلمنا على واتس ونظبطها معاك.</p></details>
+</section>
 </main>
 <footer>Mystery Box Egy &middot; هو هو هو! كل سنة وانتوا طيبين 🎄🎅</footer>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -305,6 +321,7 @@ update();
 
 $("f").addEventListener("submit",function(e){
   e.preventDefault();
+  var NUM = WA_NUMBER;
   var msg = $("msg"), rel = picked("relation")[0], gen = picked("gender")[0], age = picked("age")[0],
       hob = picked("hobbies"), other = $("otherHobby").value.trim(),
       name = $("name").value.trim(), phone = $("phone").value.trim().replace(/[\s-]/g,""), addr = $("addr").value.trim();
@@ -315,8 +332,10 @@ $("f").addEventListener("submit",function(e){
   if(price < 500 || price % 500 !== 0) return msg.textContent = "السعر لازم يكون ٥٠٠ جنيه أو أكتر، وبزيادة ٥٠٠ (٥٠٠، ١٠٠٠، ١٥٠٠...).";
   if(!name) return msg.textContent = "اكتب اسمك.";
   if(!/^(\+?20|0)?1[0-9]{9}$/.test(phone.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}))) return msg.textContent = "رقم الموبايل مش مظبوط، اكتبه بالشكل ده 01XXXXXXXXX";
+  var phone2 = $("phone2").value.trim().replace(/[\s-]/g,"");
+  if(phone2 && !/^(\+?20|0)?1[0-9]{9}$/.test(phone2.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}))) return msg.textContent = "رقم الموبايل التاني مش مظبوط، اكتبه بالشكل ده 01XXXXXXXXX أو سيبه فاضي.";
   if(!addr) return msg.textContent = "اكتب المحافظة والعنوان.";
-  if(/X/.test(WA_NUMBER)) return msg.textContent = "رقم الواتساب لسه ما اتحطش في الصفحة.";
+  if(!NUM || /X/.test(NUM)) return msg.textContent = "رقم الواتساب ده لسه ما اتحطش في الصفحة.";
   var ex = $("exactAge").value;
   var t = ["*طلب جديد - Mystery Box Egy*","",
     "عدد الصناديق: "+ar(qty),
@@ -326,10 +345,12 @@ $("f").addEventListener("submit",function(e){
     "النوع: "+gen,
     "السن: "+(age||"")+(ex?(age?" - ":"")+ar(ex)+" سنة":""),
     "الهوايات: "+hob.concat(other?[other]:[]).join("، "),"",
-    "الاسم: "+name,"الموبايل: "+phone,"العنوان: "+addr];
+    "الاسم: "+name,"الموبايل: "+phone,(phone2?"موبايل تاني: "+phone2:null),"العنوان: "+addr];
   var n = $("notes").value.trim(); if(n) t.push("ملاحظات: "+n);
+  t.push("","السحب على صندوق بابا نويل: "+($("draw").checked?"أيوه، دخلوني السحب 🎅":"لأ، مش عايز"));
   msg.textContent = "جاري فتح واتساب...";
-  window.location.href = "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(t.join("\n"));
+  var enc = encodeURIComponent(t.filter(function(x){return x!==null}).join("\n"));
+  window.location.href = "https://wa.me/"+NUM+"?text="+enc;
 });
 </script>
 <script>
